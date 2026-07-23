@@ -26,20 +26,23 @@ Pre-computes MSAs once for all unique protein sequences and produces pre-paired 
 | [**Chai-1**](https://github.com/chaidiscovery/chai-lab) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1vkzrziFd8t4PIf2HFzpiDCnUu9ytU9PP) | L4/A100 | Requires bf16, strong single-sequence performance |
 | [**IntelliFold**](https://github.com/IntelliGen-AI/IntelliFold) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1VNPsmVu45b1xf5jvAE0N4c38HZb0w74_) | T4+ | AF3-level accuracy, v2/v2-flash models |
 | [**OpenFold3**](https://github.com/aqlaboratory/openfold-3) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HeoAwO4XQStRK7Qq6dcUAstyULblukL1) | A100 | 32GB+ VRAM, open-source AF3 reimplementation |
-| [**Protenix**](https://github.com/bytedance/Protenix) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1lGmcSPIFvhkfpJXUqjET-ikQzZWwi4D4) | T4+ (Mini) / A100 (Base) | ByteDance AF3 implementation, 8 model variants |
+| [**Protenix**](https://github.com/bytedance/Protenix) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1lGmcSPIFvhkfpJXUqjET-ikQzZWwi4D4) | T4+ (Mini) / A100 (Base) | ByteDance AF3 implementation; **v2 default weights** + 8 legacy variants; optional MSA depth cap + complexes-only autopurge |
+| [**ColabFold**](https://github.com/sokrypton/ColabFold) | _(pending Colab upload)_ | T4+ | **AlphaFold2 / AF2-multimer** (`colabfold_batch`); protein-only; reuses pre-computed MSAs or runs its own MMseqs2 |
+
+> **ColabFold is AF2-class** (protein-only): `ligand`/`ion`/`dna`/`rna` chains in a CSV row are dropped with a warning; a complex is the colon-joined protein chains. The other five folding notebooks are AF3-class (full biomolecular support).
 
 ## GPU Requirements
 
-| Colab GPU | VRAM | IntelliFold | Boltz-2 | Protenix | Chai-1 | OpenFold3 |
-|-----------|------|-------------|---------|----------|--------|-----------|
-| T4 (free) | 15 GB | Yes | Yes | Mini only | **No** (needs bf16) | **No** (needs 32GB+) |
-| L4 (paid) | 24 GB | Yes | Yes | Mini/Base (small) | Yes | **No** |
-| A100 (Pro) | 40 GB | Yes | Yes | Yes | Yes | Yes (short seqs) |
-| A100 80 GB | 80 GB | Yes | Yes | Yes | Yes | Yes |
-| H100 | 80 GB | Yes | Yes | Yes | Yes | Yes |
-| G4 (Blackwell)\* | 96 GB | Yes | Yes | Yes | Yes | Yes |
+| Colab GPU | VRAM | IntelliFold | Boltz-2 | Protenix | Chai-1 | OpenFold3 | ColabFold |
+|-----------|------|-------------|---------|----------|--------|-----------|-----------|
+| T4 (free) | 15 GB | Yes | Yes | Mini only | **No** (needs bf16) | **No** (needs 32GB+) | Yes |
+| L4 (paid) | 24 GB | Yes | Yes | Mini/Base (small) | Yes | **No** | Yes |
+| A100 (Pro) | 40 GB | Yes | Yes | Yes | Yes | Yes (short seqs) | Yes |
+| A100 80 GB | 80 GB | Yes | Yes | Yes | Yes | Yes | Yes |
+| H100 | 80 GB | Yes | Yes | Yes | Yes | Yes | Yes |
+| G4 (Blackwell)\* | 96 GB | Yes | Yes | Yes | Yes | Yes | Yes (cuda13 JAX) |
 
-\*G4 = NVIDIA RTX PRO 6000 Blackwell Server Edition (sm\_120). Automatic compatibility patches are applied during install. IntelliFold runs at full speed (native sm\_120 fast\_layernorm). Boltz-2 and Protenix use cuEquivariance CUDA kernels for triangle\_attention (full speed) but fall back to PyTorch native ops for triangle\_multiplicative (~20% overhead on that operation) due to a Triton kernel incompatibility with sm\_120. Chai-1 installs torch 2.7.1+cu128 to support sm\_120 (devs confirmed torch 2.7 compatibility, [GitHub #381](https://github.com/chaidiscovery/chai-lab/issues/381)). The 96 GB VRAM more than compensates — enables larger complexes and more parallel jobs than any other Colab GPU.
+\*G4 = NVIDIA RTX PRO 6000 Blackwell Server Edition (sm\_120). Automatic compatibility patches are applied during install. IntelliFold runs at full speed (native sm\_120 fast\_layernorm). Boltz-2 and Protenix use cuEquivariance CUDA kernels for triangle\_attention (full speed) but fall back to PyTorch native ops for triangle\_multiplicative (~20% overhead on that operation) due to a Triton kernel incompatibility with sm\_120. Chai-1 installs torch 2.7.1+cu128 to support sm\_120 (devs confirmed torch 2.7 compatibility, [GitHub #381](https://github.com/chaidiscovery/chai-lab/issues/381)). ColabFold needs no kernel patches — it just installs the cuda13 JAX wheel on sm\_120 (`--use-pallas` auto-enabled at compute capability >= 8.0). The 96 GB VRAM more than compensates — enables larger complexes and more parallel jobs than any other Colab GPU.
 
 **Recommended:** A100 80 GB or H100 for general use across all tools. The free T4 handles small monomers with IntelliFold, Boltz-2, or Protenix Mini. For large complexes (>2000 tokens, many chains) or parallel batch runs, A100 80 GB, H100, or G4 provide the VRAM headroom needed.
 
@@ -184,6 +187,9 @@ Protein_folding/
 │   └── README.md
 ├── Colab_OpenFold3/
 │   ├── OpenFold3.ipynb
+│   └── README.md
+├── Colab_ColabFold/
+│   ├── ColabFold.ipynb
 │   └── README.md
 └── Colab_MSA/
     ├── MSA.ipynb
