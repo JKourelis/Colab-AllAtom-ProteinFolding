@@ -16,21 +16,19 @@ Pre-computes MSAs once for all unique protein sequences and produces pre-paired 
 
 | Notebook | Colab Link | GPU | Description |
 |----------|-----------|-----|-------------|
-| **MSA Pre-computation** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1kUEp55gbRm_9zFBQN4FQUaeaxdFh04BK) | CPU | Pre-compute paired MSAs once; reuse across all 5 folding tools |
+| **MSA Pre-computation** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1kUEp55gbRm_9zFBQN4FQUaeaxdFh04BK) | CPU | Pre-compute paired MSAs once; reuse across all folding tools |
 
 ### Folding Notebooks
 
-| Tool | Colab Link | GPU | Description |
-|------|-----------|-----|-------------|
-| [**Boltz-2**](https://github.com/jwohlwend/boltz) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1maLULdT_lyid0-tRvrdldrSsZaiXpIuL) | T4+ | Structure + binding affinity, MIT license |
-| [**Chai-1**](https://github.com/chaidiscovery/chai-lab) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1vkzrziFd8t4PIf2HFzpiDCnUu9ytU9PP) | L4/A100 | Requires bf16, strong single-sequence performance |
-| [**IntelliFold**](https://github.com/IntelliGen-AI/IntelliFold) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1VNPsmVu45b1xf5jvAE0N4c38HZb0w74_) | T4+ | AF3-level accuracy, v2/v2-flash models |
-| [**OpenFold3**](https://github.com/aqlaboratory/openfold-3) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HeoAwO4XQStRK7Qq6dcUAstyULblukL1) | A100 | 32GB+ VRAM, open-source AF3 reimplementation |
-| [**Protenix**](https://github.com/bytedance/Protenix) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1lGmcSPIFvhkfpJXUqjET-ikQzZWwi4D4) | T4+ (Mini) / A100 (Base) | ByteDance AF3 implementation; **v2 default weights** + 8 legacy variants; optional MSA depth cap + complexes-only autopurge (default off) |
-| [**ColabFold**](https://github.com/sokrypton/ColabFold) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1blgCwgOt8SYy-00TwGJJHkXAVRrZgsKf) | T4+ | **AlphaFold2 / AF2-multimer** (`colabfold_batch`); protein-only; reuses pre-computed MSAs or runs its own MMseqs2 |
-| [**OpenDDE**](https://github.com/aurekaresearch/OpenDDE) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1SJijOW90FFKoh9EfhhZNoM2ENsY_6BGS) | A100+ / G4 | **AF3-class** (Aureka); models `opendde_v1` + `opendde_abag`. **⚠️ Not yet tested on Colab.** |
-
-> **ColabFold is AF2-class** (protein-only): `ligand`/`ion`/`dna`/`rna` chains in a CSV row are dropped with a warning; a complex is the colon-joined protein chains. The other five folding notebooks are AF3-class (full biomolecular support).
+| Tool | Class | Colab | GPU | Notes |
+|------|-------|-------|-----|-------|
+| [**Boltz-2**](https://github.com/jwohlwend/boltz) | AF3-class · all-atom | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1maLULdT_lyid0-tRvrdldrSsZaiXpIuL) | T4+ | Structure + binding affinity; MIT license |
+| [**Chai-1**](https://github.com/chaidiscovery/chai-lab) | AF3-class · all-atom | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1vkzrziFd8t4PIf2HFzpiDCnUu9ytU9PP) | L4/A100 | Requires bf16; strong single-sequence performance |
+| [**IntelliFold**](https://github.com/IntelliGen-AI/IntelliFold) | AF3-class · all-atom | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1VNPsmVu45b1xf5jvAE0N4c38HZb0w74_) | T4+ | AF3-level accuracy; v2/v2-flash models |
+| [**OpenDDE**](https://github.com/aurekaresearch/OpenDDE) | AF3-class · all-atom | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1SJijOW90FFKoh9EfhhZNoM2ENsY_6BGS) | A100+ / G4 | Aureka; `opendde_v1` + `opendde_abag` models. ⚠️ Not yet tested on Colab |
+| [**OpenFold3**](https://github.com/aqlaboratory/openfold-3) | AF3-class · all-atom | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HeoAwO4XQStRK7Qq6dcUAstyULblukL1) | A100 | Open-source AF3 reimplementation; 32 GB+ VRAM |
+| [**Protenix**](https://github.com/bytedance/Protenix) | AF3-class · all-atom | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1lGmcSPIFvhkfpJXUqjET-ikQzZWwi4D4) | T4+ (Mini) / A100 (Base) | ByteDance; v2 default weights + 8 legacy variants; MSA depth cap + complexes-only autopurge (default off) |
+| [**ColabFold**](https://github.com/sokrypton/ColabFold) | AF2-class · protein-only | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1blgCwgOt8SYy-00TwGJJHkXAVRrZgsKf) | T4+ | AlphaFold2 / AF2-multimer (`colabfold_batch`); non-protein (ligand/ion/DNA/RNA) chains dropped, a complex = colon-joined protein chains; reuses pre-computed MSAs or runs its own MMseqs2 |
 
 ## GPU Requirements
 
@@ -259,6 +257,9 @@ to all. Nature Methods, 19(6), 679-682.
 
 Jumper, J., et al. (2021). Highly accurate protein structure prediction
 with AlphaFold. Nature, 596, 583-589.
+
+Evans, R., et al. (2021). Protein complex prediction with
+AlphaFold-Multimer. bioRxiv. https://doi.org/10.1101/2021.10.04.463034
 https://github.com/sokrypton/ColabFold
 ```
 
