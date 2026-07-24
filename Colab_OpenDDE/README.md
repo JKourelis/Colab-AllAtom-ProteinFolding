@@ -1,7 +1,6 @@
 # OpenDDE — Colab Notebook
 
-<!-- Colab badge link added after the notebook is uploaded to Google Drive (diff review pending). -->
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1SJijOW90FFKoh9EfhhZNoM2ENsY_6BGS)
 
 > ⚠️ **Untested on Colab.** This notebook was built by mirroring the Protenix notebook and validated offline (JSON/cell compile, CSV→JSON round-trip, stub-a3m MSA injection, CLI builder). The live Colab install, ~6 GB weight download, and GPU fold have **not** been run yet. Treat as experimental until verified on a Colab runtime.
 

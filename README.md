@@ -28,13 +28,13 @@ Pre-computes MSAs once for all unique protein sequences and produces pre-paired 
 | [**OpenFold3**](https://github.com/aqlaboratory/openfold-3) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HeoAwO4XQStRK7Qq6dcUAstyULblukL1) | A100 | 32GB+ VRAM, open-source AF3 reimplementation |
 | [**Protenix**](https://github.com/bytedance/Protenix) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1lGmcSPIFvhkfpJXUqjET-ikQzZWwi4D4) | T4+ (Mini) / A100 (Base) | ByteDance AF3 implementation; **v2 default weights** + 8 legacy variants; optional MSA depth cap + complexes-only autopurge (default off) |
 | [**ColabFold**](https://github.com/sokrypton/ColabFold) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1blgCwgOt8SYy-00TwGJJHkXAVRrZgsKf) | T4+ | **AlphaFold2 / AF2-multimer** (`colabfold_batch`); protein-only; reuses pre-computed MSAs or runs its own MMseqs2 |
-| [**OpenDDE**](https://github.com/aurekaresearch/OpenDDE) | ⚠️ *pending upload* | A100+ / G4 | **AF3-class** (Aureka); mirrors Protenix (AF-Server JSON, ipSAE, complexes-only autopurge); per-chain MSA reuse with stub-a3m; models `opendde_v1` + `opendde_abag`. **⚠️ Not yet tested on Colab.** |
+| [**OpenDDE**](https://github.com/aurekaresearch/OpenDDE) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1SJijOW90FFKoh9EfhhZNoM2ENsY_6BGS) | A100+ / G4 | **AF3-class** (Aureka); models `opendde_v1` + `opendde_abag`. **⚠️ Not yet tested on Colab.** |
 
 > **ColabFold is AF2-class** (protein-only): `ligand`/`ion`/`dna`/`rna` chains in a CSV row are dropped with a warning; a complex is the colon-joined protein chains. The other five folding notebooks are AF3-class (full biomolecular support).
 
 ## GPU Requirements
 
-| Colab GPU | VRAM | IntelliFold | Boltz-2 | Protenix | Chai-1 | OpenFold3 | ColabFold | OpenDDE‡ |
+| Colab GPU | VRAM | IntelliFold | Boltz-2 | Protenix | Chai-1 | OpenFold3 | ColabFold | OpenDDE |
 |-----------|------|-------------|---------|----------|--------|-----------|-----------|---------|
 | T4 (free) | 15 GB | Yes | Yes | Mini only | **No** (needs bf16) | **No** (needs 32GB+) | Yes | **No** (no cuEq at sm_75) |
 | L4 (paid) | 24 GB | Yes | Yes | Mini/Base (small) | Yes | **No** | Yes | Small only |
@@ -44,8 +44,6 @@ Pre-computes MSAs once for all unique protein sequences and produces pre-paired 
 | G4 (Blackwell)\* | 96 GB | Yes | Yes | Yes | Yes | Yes | Yes (cuda13 JAX) | Yes |
 
 \*G4 = NVIDIA RTX PRO 6000 Blackwell Server Edition (sm\_120). Automatic compatibility patches are applied during install. IntelliFold runs at full speed (native sm\_120 fast\_layernorm). Boltz-2 and Protenix use cuEquivariance CUDA kernels for triangle\_attention (full speed) but fall back to PyTorch native ops for triangle\_multiplicative (~20% overhead on that operation) due to a Triton kernel incompatibility with sm\_120. Chai-1 installs torch 2.7.1+cu128 to support sm\_120 (devs confirmed torch 2.7 compatibility, [GitHub #381](https://github.com/chaidiscovery/chai-lab/issues/381)). ColabFold needs no kernel patches — it just installs the cuda13 JAX wheel on sm\_120 (`--use-pallas` auto-enabled at compute capability >= 8.0). The 96 GB VRAM more than compensates — enables larger complexes and more parallel jobs than any other Colab GPU.
-
-‡**OpenDDE is not yet tested on Colab** — these values are expected from workstation behaviour (cuEquivariance kernels + bf16, torch kernels OOM at low token counts), not verified on a Colab runtime. On Blackwell (sm_120) the notebook uses torch trimul + cuEquivariance triatt (Ubuntu-22.04-safe).
 
 **Recommended: H100 or G4 (Blackwell)** for the best throughput across all tools — they trade off differently. The **H100 (80 GB, HBM3 ~3.35 TB/s)** has far higher memory bandwidth, which usually wins on per-job speed for the attention/diffusion workloads these tools run. The **G4 (96 GB, GDDR7 ~1.8 TB/s)** has more VRAM, which wins when a job is VRAM-bound — the largest complexes (>2000 tokens, many chains) or packing more jobs in parallel. Since 80 GB is already close to 96 GB (and depth caps / other optimizations can cut VRAM use), the H100's bandwidth often gives higher throughput on typical jobs while the G4 pulls ahead on the biggest or most-parallel batches. A100 80 GB is a solid all-round alternative; the free T4 handles small monomers with IntelliFold, Boltz-2, or Protenix Mini.
 
@@ -264,7 +262,7 @@ with AlphaFold. Nature, 596, 583-589.
 https://github.com/sokrypton/ColabFold
 ```
 
-**OpenDDE (untested on Colab):**
+**OpenDDE:**
 ```
 Aureka Research (2026). OpenDDE: open-source all-atom biomolecular
 structure prediction. https://github.com/aurekaresearch/OpenDDE
