@@ -139,6 +139,46 @@ the paired MSA files will be `Rx-ADP_Rx_paired.a3m` (protein chains only -- liga
 - No name provided: `SHA256(sequence.upper()).a3m`
 - Duplicate names for different sequences: `name_HASH[:8].a3m`
 
+## Failed MSA fetches are retried (2026-07-26)
+
+The public ColabFold API sheds load, and a dropped fetch used to just increment a
+counter. That is quieter than it looks: the folding notebooks take pre-computed MSAs
+**all-or-nothing per job**, so one missing chain sends that whole job back to an online
+search at fold time.
+
+Phase 1 now collects the failures and reruns them in up to `msa_retry_rounds` passes
+(Cell 4, default 3) with an exponential backoff of `rate_limit_delay x 2^round`
+(10/20/40 s at the default 5 s). Failures announce themselves:
+
+```
+↻ FETCH FAILED for 2 MSA(s): AVR3a, FoSIX5
+   Rerunning — retry round 1/3, backing off 10s first...
+```
+
+Anything still failing after the last round is named explicitly, with the downstream
+consequence spelled out. Re-running the cell is safe and cheap: completed MSAs are
+cached by sequence and skipped.
+
+## Cost of the AFDB template + PDB hit phases
+
+Measured, so `extract_templates` can be an informed choice:
+
+| | |
+|---|---|
+| Colab, cold, 3 effector chains (2026-07-24) | **16 s total, ~5 s per chain** |
+| Same chains, this workstation | 7.1 s total, 2.4 s per chain |
+| MSA search itself, same run | ~7-12 s per chain (shallow effector MSAs) |
+
+So on this kind of input the template phases add roughly **+30-70% to Phase 1**, but only
+~5 s per chain in absolute terms. The ceiling is higher than the average: up to 5 AFDB
+plus 5 PDB structures are downloaded per chain, and a large, well-represented protein can
+pull tens of MB of `.cif` (AVR3a alone fetched 6.8 MB across 4 PDB hits), which is more
+like 20-30 s. Everything is cached, so a re-run costs nothing.
+
+Left **on** by default: for the low-MSA effector/NLR regime these notebooks target, the
+templates are worth more than the seconds they cost. Turn it off in Cell 4 when running a
+large batch where MSAs alone are what you need.
+
 ## Citation
 
 If you use this notebook, please cite:
