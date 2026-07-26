@@ -78,3 +78,30 @@ https://doi.org/10.1101/2024.10.23.619601
 ## License
 
 Apache License 2.0 — see [LICENSE](../LICENSE).
+
+## Shared scheduler + ipSAE changes (2026-07-26)
+
+Applied identically across all seven folding notebooks (Boltz2 with its renamed `try_launch`/`running`/`pending` identifiers,
+otherwise the same edits); investigated in
+`Colab_ColabFold/README.md`, which carries the measurements.
+
+- **Parallel scheduler could hang.** `try_launch_next()` is only reachable from the
+  job-completion branch, so with nothing running and jobs still pending the main loop
+  spun on `time.sleep(2)` forever and the sequential fallback below it was unreachable.
+  Fixed with a stall guard that breaks out of the loop so the fallback runs.
+- **`emergency` no longer equals `safe_limit`.** Launches are gated on VRAM *estimates*,
+  so real usage grazing `safe_limit` latched the emergency stop and stranded every
+  remaining job. Now `min(total*0.95, total-0.5)`, restoring the "VRAM > 95%" behaviour
+  the parent `CLAUDE.md` documents.
+- **ipSAE runs off the scheduler thread.** It is CPU-only and measured at 12-16 s per job;
+  running it inline stopped the loop from launching pending jobs and left the GPU idle.
+  ipSAE + zip + Drive upload now run on a worker (capped at 2 concurrent), joined by
+  `_drain_post_jobs()` before the final batch pass.
+- **`ipsae_png` now defaults to `False`** -- PNG rendering measured as ~75% of ipSAE's
+  runtime. Flip it back on in Cell 5 when the plots are wanted.
+- **`vram_limit` now defaults to `0.95`** (slider max), up from `0.85`. Because the
+  emergency threshold had been a fixed `0.95 * total`, that default would have made it
+  *equal* to `safe_limit` on every Colab GPU -- the same equality that stranded pending
+  jobs -- so it is now derived from `safe_limit`
+  (`min(total-0.25, max(safe_limit+0.5, total*0.97))`) and stays strictly above it at
+  any slider position.
