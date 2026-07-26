@@ -126,3 +126,34 @@ Applied identically across all seven folding notebooks; investigated in
   jobs -- so it is now derived from `safe_limit`
   (`min(total-0.25, max(safe_limit+0.5, total*0.97))`) and stays strictly above it at
   any slider position.
+
+## Calibration ordering is MSA-depth aware (2026-07-26)
+
+VRAM has two axes, and the scheduler could only see one. Pair/triangle activations
+scale ~`O(N_tok^2)` and the MSA representation ~`O(N_seq x N_tok)`, but
+`count_job_tokens()` sums residue lengths and nothing else, so MSA depth never entered
+either the ordering or the estimate. Jobs were sorted on tokens alone, which means a
+short chain with a deep alignment could be scheduled *after* a long chain with a shallow
+one -- and every estimate that follows is extrapolated from a calibration measurement
+that was never the worst case.
+
+Ordering now ranks on both:
+
+```python
+cost = tokens**2 + 0.5 * msa_depth * tokens     # ordering key only
+```
+
+`count_job_msa_depth()` reads `individual/<chain>.a3m` from the MSA notebook's output
+(the `paired/` files are query-only, so counting those would always return 1) and falls
+back to 0 -- token-only ordering -- when MSAs come from the online server, where depth
+cannot be known before the run. Depth is now printed next to the token count.
+
+**The estimate formula is deliberately unchanged.** A single calibration job is one data
+point, and a real two-term model needs two coefficients; the 0.5 above is a shape
+assumption, not a fitted constant. Confining it to ordering is what makes it safe --
+sorting only needs the ranking to be right. Fixing the estimate itself needs
+`(tokens, depth, peak VRAM)` logged across several real batches first.
+
+Worked example of the case this prevents: a 150-token chain with a 5000-sequence
+alignment now outranks a 600-token complex with 20 sequences (cost 397,500 vs 366,000),
+where the token-only key had it exactly backwards.
