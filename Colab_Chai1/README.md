@@ -135,3 +135,60 @@ sorting only needs the ranking to be right. Fixing the estimate itself needs
 Worked example of the case this prevents: a 150-token chain with a 5000-sequence
 alignment now outranks a 600-token complex with 20 sequences (cost 397,500 vs 366,000),
 where the token-only key had it exactly backwards.
+
+## Pre-computed MSAs are resolved by sequence, not by name (2026-07-27)
+
+A 498-job run fell back to an online MSA search for **every single job** despite a
+complete library on Drive. Root cause: the folding notebooks addressed the library by
+*identity strings*, while the library is addressed by *sequence*.
+
+- `find_precomputed_msas()` gated on `paired/{jobname}_{chainname}_paired.a3m` and
+  returned `{}` — all-or-nothing — if any chain missed. Those files are written once per
+  `(job, chain)` by whichever CSV the MSA notebook ran on, so a later fold CSV with
+  different job names matched nothing.
+- The gate was **inert**: `prepare_colabfold_msa()` used it purely as a presence check,
+  then discarded its paths and resolved `individual/<chain>.a3m` itself. The run was
+  blocked by a stub it never read — and that stub is query-only, carrying no homologs at
+  all. All the depth lives in `individual/`.
+- Worse, the gate masked a resolver that already handled copy suffixes, which is why the
+  `AVR3ax2` homodimer (chains `AVR3a_1`/`AVR3a_2`) also missed.
+
+Resolution is now per chain, in this order:
+
+1. **sequence hash** — `msa_manifest.json` maps `sha256(seq.upper().strip())` to
+   `individual/<file>.a3m`; immune to job renames, chain renames, copy counts and CSV
+   regrouping;
+2. **chain name** in `individual/`, with copy-suffix strip and punctuation-insensitive
+   matching;
+3. the job-scoped `paired/` stub, last resort.
+
+A chain that resolves contributes its full alignment; one that does not contributes a
+query-only row — what AF2 does for a homolog-free chain anyway. A job only searches
+online when *no* chain resolves. Tools wanting a `pairedMsaPath` get a stub synthesized
+from the resolved alignment rather than a pre-written job-scoped file.
+
+**MSA pre-flight** now runs before the first fold, using the same resolver so it cannot
+disagree with what happens:
+
+```
+MSA PRE-FLIGHT (498 jobs)
+  reuse pre-computed : 494
+  online search      :   4  (E00494, E00495, E00496, E00497)
+  resolved by: hash 494
+```
+
+Measured at 0.02 s for 498 jobs, so it is unconditional. A wrong `msa_folder` is now a
+two-second finding instead of hours of traffic against the public MSA server.
+
+### Two defects found while fixing this
+
+- **a3m NUL terminator.** ColabFold's MSA server ends its `.a3m` files with a `\x00`,
+  which `parse_a3m` counted as sequence — so the last record of *every* library
+  alignment came back one residue too long and `build_complex_a3m` emitted one
+  mis-padded row in every complex alignment it built. Rows are now stripped and
+  normalised to the query width, which also covers the ragged-row class already
+  documented for OpenFold3.
+- **Phase timings were overwritten, not accumulated.** `phase_times[phase] = ...` kept
+  only a phase's last visit, which is how a job showing ~215 s of folding in ColabFold's
+  own timestamps reported `Download_weights: 252.6s (98%)` for a download that took
+  ~27 s. Now accumulated; totals sum to elapsed.
