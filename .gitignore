@@ -1,9 +1,9 @@
-# Dev-only files
-CLAUDE.md
-integrate_msa_support.py
-memory/
-REFERENCE_MEMORY/
 __pycache__/
-.Rhistory
-.claude/
-*.backup
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+.DS_Store
