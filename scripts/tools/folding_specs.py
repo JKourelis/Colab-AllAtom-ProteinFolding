@@ -100,7 +100,7 @@ else:
             "git+https://github.com/JKourelis/ipSAE_batch.git",
         ])
 
-    # Patch fast_layernorm for Blackwell sm_120 & CUDA 13 compatibility, plus template date & max_hits guards
+    # Patch fast_layernorm for Blackwell sm_120 & install short-chain cuEquivariance hook
     patch_script = r'''
 import glob, os, re, protenix
 
@@ -117,22 +117,7 @@ for p in glob.glob(os.path.join(root, "**", "torch_ext_compile.py"), recursive=T
             f.write(txt2)
         print("Patched fast_layernorm arch list:", p)
 
-# 2. Patch max_template_date default (avoid rejecting post-2021 templates) and max_hits truncation
-for p in glob.glob(os.path.join(root, "data", "**", "*.py"), recursive=True):
-    txt = open(p, "r", encoding="utf-8").read()
-    orig = txt
-    if 'max_template_date: str = "2021-09-30"' in txt:
-        txt = txt.replace('max_template_date: str = "2021-09-30"', 'max_template_date: str | None = None')
-    if 'max_template_date="2021-09-30"' in txt:
-        txt = txt.replace('max_template_date="2021-09-30"', 'max_template_date=None')
-    if "hit_date > max_date" in txt and "max_date is not None and hit_date > max_date" not in txt:
-        txt = txt.replace("hit_date > max_date", "max_date is not None and hit_date > max_date")
-    if txt != orig:
-        with open(p, "w", encoding="utf-8") as f:
-            f.write(txt)
-        print("Patched template guard:", p)
-
-# 3. Install sitecustomize hook in this isolated venv for short-chain cuEquivariance return_aux=True
+# 2. Install venv hook keeping short-chain cuEquivariance triangle_attention on native CUDA
 site_pkgs = os.path.dirname(root)
 hook_path = os.path.join(site_pkgs, "_protenix_colab_hooks.py")
 hook_lines = [
