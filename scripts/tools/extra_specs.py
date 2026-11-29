@@ -382,7 +382,8 @@ else:
                 run_checked(["git", "-C", UPLIFT_DIR, "sparse-checkout", "set", "common", "opendde"])
             else:
                 run_checked(["git", "-C", UPLIFT_DIR, "sparse-checkout", "add", "common", "opendde"])
-            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/common"])
+            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "ninja>=1.11"])
+            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/common/opt_core"])
             run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/opendde/opt"])
             uplifting_ok = True
             print("Installed uplifting-biomolecular-modeling (opendde + opt_core).")

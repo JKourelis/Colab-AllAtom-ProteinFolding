@@ -178,7 +178,7 @@ print("Installed isolated venv kernel hooks.")
                     UPLIFT_DIR,
                 ])
                 run_checked(["git", "-C", UPLIFT_DIR, "sparse-checkout", "set", "common", "protenix_v2"])
-            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/common"])
+            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/common/opt_core"])
             run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/protenix_v2/opt"])
             uplifting_ok = True
             print("Installed uplifting-biomolecular-modeling (protenix_v2 + opt_core).")
@@ -623,7 +623,7 @@ if "BOLTZ_DISABLE_TRIMUL_KERNEL" not in txt:
                 run_checked(["git", "-C", UPLIFT_DIR, "sparse-checkout", "set", "common", "boltz2"])
             else:
                 run_checked(["git", "-C", UPLIFT_DIR, "sparse-checkout", "add", "common", "boltz2"])
-            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/common"])
+            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/common/opt_core"])
             run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/boltz2/opt"])
             uplifting_ok = True
             print("Installed uplifting-biomolecular-modeling (boltz2 + opt_core).")
@@ -865,7 +865,7 @@ else:
             args.append("--no_kernels")
 
         if opt_mode != "off" and shutil.which("boltz2-opt", path=f"{ready['venv_dir']}/bin"):
-            cmd = [f"{ready['venv_dir']}/bin/boltz2-opt", "predict", "--mode", opt_mode, *args]
+            cmd = [f"{ready['venv_dir']}/bin/boltz2-opt", "pred", "--mode", opt_mode, *args]
             print(f"\\nLaunching persistent uplifting Boltz-2 batch '{chunk_label}' ({len(items)} job(s), mode={opt_mode})...")
             rc, _ = run_process_with_timeout(cmd, env=env, timeout_sec=7200)
             if rc == 0:
@@ -1345,7 +1345,7 @@ else:
                 run_checked(["git", "-C", UPLIFT_DIR, "sparse-checkout", "set", "common", "chai1"])
             else:
                 run_checked(["git", "-C", UPLIFT_DIR, "sparse-checkout", "add", "common", "chai1"])
-            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/common"])
+            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/common/opt_core"])
             run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/chai1/opt"])
             uplifting_ok = True
             print("Installed uplifting-biomolecular-modeling (chai1 + opt_core).")
@@ -1558,7 +1558,7 @@ for idx, job in enumerate(payload["jobs"], start=1):
         for spec in job_specs:
             os.makedirs(spec["out_dir"], exist_ok=True)
             cmd = [
-                f"{ready['venv_dir']}/bin/chai1-opt", "fold",
+                f"{ready['venv_dir']}/bin/chai1-opt", "pred",
                 "--mode", opt_mode,
                 "--num-trunk-recycles", str(cfg["num_trunk_recycles"]),
                 "--num-diffn-timesteps", str(cfg["num_diffn_timesteps"]),
