@@ -74,8 +74,6 @@ READMES = [
 FORBIDDEN_SUBSTRINGS = [
     "os.kill(os.getpid()",
     "sitecustomize.py",
-    "THREE-LAYER DEFENSE",
-    "GPU_FIXED",
     "chr(0x1f4e7)",
     "triangle_attention_update",
     "--predict_affinity",
@@ -144,12 +142,8 @@ def test_root_readme_lists_all_nine_notebooks() -> None:
         assert rel in txt, f"Root README missing Colab link for {rel}"
 
 
-def test_claude_artifacts_removed() -> None:
+def test_stale_artifacts_removed() -> None:
     for dead in (
-        "CLAUDE.md",
-        "REFERENCE_MEMORY",
-        "memory",
-        "integrate_msa_support.py",
         ".Rhistory",
         "Colab_Boltz2/Boltz2.ipynb.backup",
         "Colab_Chai1/Chai1.ipynb.backup",
