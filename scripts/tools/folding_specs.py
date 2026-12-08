@@ -90,15 +90,16 @@ else:
         run_checked([
             uv_bin, "pip", "install", "--python", VENV_PY,
             "git+https://github.com/bytedance/Protenix.git@85767b811c40ed46e73a9b39519cf6bfca8701ba",
-            "nvidia-ml-py", "requests",
+            "ninja>=1.11", "nvidia-ml-py", "requests",
             "git+https://github.com/JKourelis/ipSAE_batch.git",
         ])
     except subprocess.CalledProcessError:
         run_checked([
             uv_bin, "pip", "install", "--python", VENV_PY,
-            "protenix==2.0.0", "nvidia-ml-py", "requests",
+            "protenix==2.0.0", "ninja>=1.11", "nvidia-ml-py", "requests",
             "git+https://github.com/JKourelis/ipSAE_batch.git",
         ])
+    nvidia_ld = discover_nvidia_ld_path(VENV_PY)
 
     # Patch fast_layernorm for Blackwell sm_120 & install short-chain cuEquivariance hook
     patch_script = r'''
@@ -147,10 +148,17 @@ print("Installed isolated venv kernel hooks.")
 
     # Precompile fast_layernorm once so individual runs do not pay JIT latency
     build_env = os.environ.copy()
+    build_env["PATH"] = f"{VENV_DIR}/bin:{build_env.get('PATH', '')}".rstrip(":")
+    if nvidia_ld:
+        build_env["LD_LIBRARY_PATH"] = f"{nvidia_ld}:{build_env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
     build_env.update({"MAX_JOBS": "2", "OMP_NUM_THREADS": "1", "LAYERNORM_TYPE": "fast_layernorm"})
     if gpu_info["compute_cap"] >= 12.0:
         build_env["TORCH_CUDA_ARCH_LIST"] = "12.0+PTX"
-    subprocess.run([VENV_PY, "-c", "import protenix.model.layer_norm.layer_norm"], env=build_env, check=False)
+    fln_res = subprocess.run([VENV_PY, "-c", "import protenix.model.layer_norm.layer_norm"], env=build_env, capture_output=True, text=True)
+    if fln_res.returncode == 0:
+        print("Precompiled fast_layer_norm_cuda_v2 cleanly.")
+    else:
+        print(f"[fast_layernorm warning] Precompile exited {fln_res.returncode}: {(fln_res.stderr or fln_res.stdout).strip()[-300:]}")
 
     # Optional uplifting-biomolecular-modeling (A100/H100/H200/B200/G4 only)
     uplifting_ok = False
@@ -213,6 +221,9 @@ except Exception as e:
 print(json.dumps(res))
 '''
     p_env = os.environ.copy()
+    p_env["PATH"] = f"{VENV_DIR}/bin:{p_env.get('PATH', '')}".rstrip(":")
+    if nvidia_ld:
+        p_env["LD_LIBRARY_PATH"] = f"{nvidia_ld}:{p_env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
     p_env["CUEQ_TRIMUL_FALLBACK_THRESHOLD"] = "0"
     p_env["CUEQ_TRIATTN_FALLBACK_THRESHOLD"] = "0"
     pr = subprocess.run([VENV_PY, "-c", probe_snippet], capture_output=True, text=True, timeout=60, env=p_env)
@@ -228,6 +239,7 @@ print(json.dumps(res))
         "venv_python": VENV_PY,
         "protenix_bin": VENV_PROTENIX,
         "ipsae_bin": f"{VENV_DIR}/bin/ipsae-batch",
+        "nvidia_ld_path": nvidia_ld,
         "uplifting_installed": uplifting_ok,
         "kernels": kernels,
         "gpu": gpu_info,
@@ -364,6 +376,9 @@ else:
 
     # Build clean environment with kernel & thread settings (model weights stay on fast local SSD)
     env = os.environ.copy()
+    env["PATH"] = f"{ready['venv_dir']}/bin:{env.get('PATH', '')}".rstrip(":")
+    if ready.get("nvidia_ld_path"):
+        env["LD_LIBRARY_PATH"] = f"{ready['nvidia_ld_path']}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
     env["CUEQ_TRIMUL_FALLBACK_THRESHOLD"] = "0"
     env["CUEQ_TRIATTN_FALLBACK_THRESHOLD"] = "0"
     env["LAYERNORM_TYPE"] = "fast_layernorm"
@@ -574,9 +589,10 @@ else:
     ])
     run_checked([
         uv_bin, "pip", "install", "--python", VENV_PY,
-        "numpy==1.26.4", "boltz[cuda]==2.2.1", "nvidia-ml-py", "requests",
+        "numpy==1.26.4", "boltz[cuda]==2.2.1", "ninja>=1.11", "nvidia-ml-py", "requests",
         "git+https://github.com/JKourelis/ipSAE_batch.git",
     ])
+    nvidia_ld = discover_nvidia_ld_path(VENV_PY)
 
     # Cleanly patch boltz/model/layers/triangular_mult.py to allow disabling trimul independently of triatt
     patch_script = r'''
@@ -656,6 +672,9 @@ except Exception as e:
 print(json.dumps(res))
 '''
     p_env = os.environ.copy()
+    p_env["PATH"] = f"{VENV_DIR}/bin:{p_env.get('PATH', '')}".rstrip(":")
+    if nvidia_ld:
+        p_env["LD_LIBRARY_PATH"] = f"{nvidia_ld}:{p_env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
     p_env["CUEQ_TRIMUL_FALLBACK_THRESHOLD"] = "0"
     p_env["CUEQ_TRIATTN_FALLBACK_THRESHOLD"] = "0"
     pr = subprocess.run([VENV_PY, "-c", probe_snippet], capture_output=True, text=True, timeout=60, env=p_env)
@@ -671,6 +690,7 @@ print(json.dumps(res))
         "venv_python": VENV_PY,
         "boltz_bin": VENV_BOLTZ,
         "ipsae_bin": f"{VENV_DIR}/bin/ipsae-batch",
+        "nvidia_ld_path": nvidia_ld,
         "uplifting_installed": uplifting_ok,
         "kernels": kernels,
         "gpu": gpu_info,
@@ -797,6 +817,9 @@ else:
             online_jobs.append((job, doc))
 
     env = os.environ.copy()
+    env["PATH"] = f"{ready['venv_dir']}/bin:{env.get('PATH', '')}".rstrip(":")
+    if ready.get("nvidia_ld_path"):
+        env["LD_LIBRARY_PATH"] = f"{ready['nvidia_ld_path']}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
     env["CUEQ_TRIMUL_FALLBACK_THRESHOLD"] = "0"
     env["CUEQ_TRIATTN_FALLBACK_THRESHOLD"] = "0"
     env["MKL_NUM_THREADS"] = "1"
@@ -1000,9 +1023,7 @@ else:
     ])
 
     # Resolve bundled NVIDIA CUDA libs from JAX so system CUDA never shadows them
-    ld_cmd = "import glob, nvidia, os; print(':'.join(sorted(glob.glob(os.path.join(os.path.dirname(nvidia.__file__), '*', 'lib')))))"
-    ld_res = subprocess.run([VENV_PY, "-c", ld_cmd], capture_output=True, text=True)
-    nvidia_ld = ld_res.stdout.strip() if ld_res.returncode == 0 else ""
+    nvidia_ld = discover_nvidia_ld_path(VENV_PY)
 
     check_env = os.environ.copy()
     if nvidia_ld:
@@ -1337,12 +1358,15 @@ else:
         except Exception as exc:
             print(f"[Uplifting warning] Could not install uplifting kit ({exc}); stock persistent Chai-1 remains active.")
 
+    nvidia_ld = discover_nvidia_ld_path(VENV_PY)
+
     ready = {
         "tool": "chai1",
         "version": "0.6.1",
         "venv_dir": VENV_DIR,
         "venv_python": VENV_PY,
         "ipsae_bin": f"{VENV_DIR}/bin/ipsae-batch",
+        "nvidia_ld_path": nvidia_ld,
         "pae_patched": pae_patched,
         "uplifting_installed": uplifting_ok,
         "gpu": gpu_info,
@@ -1528,6 +1552,9 @@ for idx, job in enumerate(payload["jobs"], start=1):
 ''')
 
     env = os.environ.copy()
+    env["PATH"] = f"{ready['venv_dir']}/bin:{env.get('PATH', '')}".rstrip(":")
+    if ready.get("nvidia_ld_path"):
+        env["LD_LIBRARY_PATH"] = f"{ready['nvidia_ld_path']}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
 
     opt_mode = cfg["optimization_mode"]
     gpu = ready["gpu"]
@@ -1730,9 +1757,18 @@ except Exception as e:
     res["error"] += f"trimul:{e}; "
 print(json.dumps(res))
 '''
-    pr = subprocess.run([VENV_PY, "-c", probe_snippet], capture_output=True, text=True, timeout=60)
+    nvidia_ld = discover_nvidia_ld_path(VENV_PY)
+    p_env = os.environ.copy()
+    p_env["PATH"] = f"{VENV_DIR}/bin:{p_env.get('PATH', '')}".rstrip(":")
+    if nvidia_ld:
+        p_env["LD_LIBRARY_PATH"] = f"{nvidia_ld}:{p_env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
+    p_env["CUEQ_TRIMUL_FALLBACK_THRESHOLD"] = "0"
+    p_env["CUEQ_TRIATTN_FALLBACK_THRESHOLD"] = "0"
+    pr = subprocess.run([VENV_PY, "-c", probe_snippet], capture_output=True, text=True, timeout=60, env=p_env)
     kernels = json.loads(pr.stdout.strip().splitlines()[-1]) if (pr.returncode == 0 and pr.stdout.strip()) else {"triatt": False, "trimul": False, "error": pr.stderr[-250:]}
     print(f"cuEquivariance smoke test: triatt={kernels['triatt']}, trimul={kernels['trimul']}")
+    if kernels.get("error"):
+        print(f"  Kernel notes: {kernels['error']}")
 
     ready = {
         "tool": "openfold3",
@@ -1741,6 +1777,7 @@ print(json.dumps(res))
         "venv_python": VENV_PY,
         "of3_bin": VENV_OF3,
         "ipsae_bin": f"{VENV_DIR}/bin/ipsae-batch",
+        "nvidia_ld_path": nvidia_ld,
         "kernels": kernels,
         "gpu": gpu_info,
     }
@@ -1900,6 +1937,11 @@ else:
     }
 
     env = os.environ.copy()
+    env["PATH"] = f"{ready['venv_dir']}/bin:{env.get('PATH', '')}".rstrip(":")
+    if ready.get("nvidia_ld_path"):
+        env["LD_LIBRARY_PATH"] = f"{ready['nvidia_ld_path']}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
+    env["CUEQ_TRIMUL_FALLBACK_THRESHOLD"] = "0"
+    env["CUEQ_TRIATTN_FALLBACK_THRESHOLD"] = "0"
     env["MKL_NUM_THREADS"] = "1"
     env["OPENBLAS_NUM_THREADS"] = "1"
 

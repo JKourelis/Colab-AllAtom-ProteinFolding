@@ -366,9 +366,10 @@ else:
     ])
     run_checked([
         uv_bin, "pip", "install", "--python", VENV_PY,
-        "opendde[gpu]", "nvidia-ml-py", "requests",
+        "opendde[gpu]", "ninja>=1.11", "nvidia-ml-py", "requests",
         "git+https://github.com/JKourelis/ipSAE_batch.git",
     ])
+    nvidia_ld = discover_nvidia_ld_path(VENV_PY)
 
     uplifting_ok = False
     if install_uplifting and gpu_info["compute_cap"] in (8.0, 9.0, 10.0, 12.0):
@@ -382,7 +383,6 @@ else:
                 run_checked(["git", "-C", UPLIFT_DIR, "sparse-checkout", "set", "common", "opendde"])
             else:
                 run_checked(["git", "-C", UPLIFT_DIR, "sparse-checkout", "add", "common", "opendde"])
-            run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "ninja>=1.11"])
             run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/common/opt_core"])
             run_checked([uv_bin, "pip", "install", "--python", VENV_PY, "--no-deps", "-e", f"{UPLIFT_DIR}/opendde/opt"])
             uplifting_ok = True
@@ -430,11 +430,16 @@ except Exception as e:
 print(json.dumps(res))
 '''
     p_env = os.environ.copy()
+    p_env["PATH"] = f"{VENV_DIR}/bin:{p_env.get('PATH', '')}".rstrip(":")
+    if nvidia_ld:
+        p_env["LD_LIBRARY_PATH"] = f"{nvidia_ld}:{p_env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
     p_env["CUEQ_TRIMUL_FALLBACK_THRESHOLD"] = "0"
     p_env["CUEQ_TRIATTN_FALLBACK_THRESHOLD"] = "0"
     pr = subprocess.run([VENV_PY, "-c", probe_snippet], capture_output=True, text=True, timeout=60, env=p_env)
     kernels = json.loads(pr.stdout.strip().splitlines()[-1]) if (pr.returncode == 0 and pr.stdout.strip()) else {"triatt": False, "trimul": False, "error": pr.stderr[-250:]}
     print(f"cuEquivariance smoke test: triatt={kernels['triatt']}, trimul={kernels['trimul']}")
+    if kernels.get("error"):
+        print(f"  Kernel notes: {kernels['error']}")
 
     ready = {
         "tool": "opendde",
@@ -442,6 +447,7 @@ print(json.dumps(res))
         "venv_python": VENV_PY,
         "opendde_bin": VENV_OPENDDE,
         "ipsae_bin": f"{VENV_DIR}/bin/ipsae-batch",
+        "nvidia_ld_path": nvidia_ld,
         "uplifting_installed": uplifting_ok,
         "kernels": kernels,
         "gpu": gpu_info,
@@ -557,6 +563,9 @@ else:
             online_entries.append((job, to_protenix_json_entry(job, msa_map=None)))
 
     env = os.environ.copy()
+    env["PATH"] = f"{ready['venv_dir']}/bin:{env.get('PATH', '')}".rstrip(":")
+    if ready.get("nvidia_ld_path"):
+        env["LD_LIBRARY_PATH"] = f"{ready['nvidia_ld_path']}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
     env["OPENDDE_ROOT_DIR"] = "/content/opendde-data"
     env["LAYERNORM_TYPE"] = "torch"
     env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"

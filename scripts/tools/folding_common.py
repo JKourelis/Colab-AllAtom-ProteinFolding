@@ -215,6 +215,16 @@ def get_quick_gpu_info() -> dict:
         pass
     return info
 
+def discover_nvidia_ld_path(venv_py: str) -> str:
+    cmd = (
+        "import glob, os, sysconfig; "
+        "sp = sysconfig.get_paths().get('purelib', ''); "
+        "dirs = sorted(glob.glob(os.path.join(sp, 'nvidia', '*', 'lib'))); "
+        "print(':'.join(d for d in dirs if os.path.isdir(d)))"
+    )
+    res = subprocess.run([venv_py, "-c", cmd], capture_output=True, text=True)
+    return res.stdout.strip() if res.returncode == 0 else ""
+
 def run_checked(cmd: list[str], env: dict | None = None, cwd: str | None = None) -> None:
     print("$ " + " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True, env=env, cwd=cwd)
