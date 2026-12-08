@@ -29,4 +29,5 @@ Predict all-atom biomolecular structures in Google Colab using Biohub's **ESMFol
 
 ## Citation
 
-Biohub / EvolutionaryScale (2026). A world model of protein biology: ESMC, ESMFold2, and ESM Atlas. *bioRxiv*. https://doi.org/10.64898/2026.06.03.729735
+- **These notebooks**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- **Tool**: Biohub / EvolutionaryScale (2026). A world model of protein biology: ESMC, ESMFold2, and ESM Atlas. *bioRxiv*. https://doi.org/10.64898/2026.06.03.729735

@@ -29,4 +29,5 @@ Predict all-atom structures and small-molecule binding affinities in Google Cola
 
 ## Citation
 
-Passaro, S., Corso, G., Wohlwend, J., *et al.* (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. *bioRxiv*. https://doi.org/10.1101/2025.06.14.659707
+- **These notebooks**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- **Tool**: Passaro, S., Corso, G., Wohlwend, J., *et al.* (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. *bioRxiv*. https://doi.org/10.1101/2025.06.14.659707

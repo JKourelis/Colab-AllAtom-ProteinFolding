@@ -33,4 +33,5 @@ MSA_Results/
 
 ## Citation
 
-Mirdita, M., *et al.* (2022). ColabFold: making protein folding accessible to all. *Nature Methods*, 19(6), 679–682.
+- **These notebooks**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- **Tool**: Mirdita, M., *et al.* (2022). ColabFold: making protein folding accessible to all. *Nature Methods*, 19(6), 679–682.

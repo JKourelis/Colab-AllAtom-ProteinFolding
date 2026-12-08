@@ -29,4 +29,5 @@ Predict all-atom protein, nucleic-acid, and ligand structures in Google Colab us
 
 ## Citation
 
-Chai Discovery Team (2024). Chai-1: Decoding the molecular interactions of life. *bioRxiv*. https://doi.org/10.1101/2024.10.10.615955
+- **These notebooks**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- **Tool**: Chai Discovery Team (2024). Chai-1: Decoding the molecular interactions of life. *bioRxiv*. https://doi.org/10.1101/2024.10.10.615955

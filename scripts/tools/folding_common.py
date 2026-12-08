@@ -42,7 +42,16 @@ def make_header_cell(
     ]
     if extra_notes:
         parts.extend(["", extra_notes])
-    parts.extend(["", "## Citation", "", citation_block])
+    parts.extend([
+        "",
+        "## Citation",
+        "",
+        "If you use this notebook, cite both the Colab suite paper and the structure-prediction tool:",
+        "",
+        "- Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772",
+        "",
+        citation_block,
+    ])
     return "\n".join(parts) + "\n"
 
 

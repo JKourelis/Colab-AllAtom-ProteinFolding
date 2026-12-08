@@ -29,4 +29,5 @@ Predict protein monomers and protein complexes in Google Colab using **ColabFold
 
 ## Citation
 
-Mirdita, M., *et al.* (2022). ColabFold: making protein folding accessible to all. *Nature Methods*, 19(6), 679–682. Jumper, J., *et al.* (2021). *Nature*, 596, 583–589. Evans, R., *et al.* (2021). *bioRxiv*, https://doi.org/10.1101/2021.10.04.463034
+- **These notebooks**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- **Tool**: Mirdita, M., *et al.* (2022). ColabFold: making protein folding accessible to all. *Nature Methods*, 19(6), 679–682. Jumper, J., *et al.* (2021). *Nature*, 596, 583–589. Evans, R., *et al.* (2021). *bioRxiv*, https://doi.org/10.1101/2021.10.04.463034

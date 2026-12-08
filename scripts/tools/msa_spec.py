@@ -31,6 +31,10 @@ MSA_Results/
 ├── paired/                # Per-job paired (or query-only) .a3m files
 └── templates/             # Optional AFDB and PDB structures
 ```
+
+## Citation
+- Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- Mirdita, M., *et al.* (2022). ColabFold: making protein folding accessible to all. *Nature Methods*, 19(6), 679–682.
 """
 
     cell1 = """#@title Cell 1: Upload CSV and Mount Google Drive

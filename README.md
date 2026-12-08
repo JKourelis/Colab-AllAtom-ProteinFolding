@@ -2,7 +2,7 @@
 
 Predict structures for proteins, protein complexes, nucleic acids, and small-molecule ligands in Google Colab from one CSV file. Every notebook runs hands-free with zero kernel restarts, saves zipped predictions to Google Drive, and scores protein interfaces with [`ipSAE_batch`](https://github.com/JKourelis/ipSAE_batch).
 
-> **Manuscript in preparation**: Kourelis, J. (2026). Accessible batch biomolecular structure prediction via Google Colab.
+> **Citation**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
 
 ## Choose a notebook
 
@@ -119,7 +119,7 @@ For standalone scoring of existing structure folders, open the [ipSAE_batch Cola
 
 If you use these notebooks, cite this repository and the tools you ran:
 
-- **These notebooks**: Kourelis, J. (2026). Accessible batch biomolecular structure prediction via Google Colab. [Manuscript in preparation]
+- **These notebooks and `ipSAE_batch`**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
 - **Boltz-2**: Passaro, S., Corso, G., Wohlwend, J., *et al.* (2025). Boltz-2: Towards Accurate and Efficient Binding Affinity Prediction. *bioRxiv*. https://doi.org/10.1101/2025.06.14.659707
 - **Chai-1**: Chai Discovery Team (2024). Chai-1: Decoding the molecular interactions of life. *bioRxiv*. https://doi.org/10.1101/2024.10.10.615955
 - **ColabFold, AlphaFold2, and AlphaFold-Multimer**: Mirdita, M., *et al.* (2022), *Nature Methods*, 19(6), 679–682; Jumper, J., *et al.* (2021), *Nature*, 596, 583–589; Evans, R., *et al.* (2021), *bioRxiv*, https://doi.org/10.1101/2021.10.04.463034

@@ -28,4 +28,5 @@ Predict all-atom biomolecular structures in Google Colab using **OpenFold3 (`0.5
 
 ## Citation
 
-The OpenFold3 Team (2025). OpenFold3: Open-Source Biomolecular Structure Prediction. *Zenodo*. https://doi.org/10.5281/zenodo.17485510
+- **These notebooks**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- **Tool**: The OpenFold3 Team (2025). OpenFold3: Open-Source Biomolecular Structure Prediction. *Zenodo*. https://doi.org/10.5281/zenodo.17485510

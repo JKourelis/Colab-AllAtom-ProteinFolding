@@ -29,4 +29,5 @@ Predict all-atom structures in Google Colab using Aureka Research's **OpenDDE** 
 
 ## Citation
 
-Aureka Research (2026). OpenDDE: Open-Source All-Atom Biomolecular Structure Prediction. https://github.com/aurekaresearch/OpenDDE
+- **These notebooks**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- **Tool**: Aureka Research (2026). OpenDDE: Open-Source All-Atom Biomolecular Structure Prediction. https://github.com/aurekaresearch/OpenDDE

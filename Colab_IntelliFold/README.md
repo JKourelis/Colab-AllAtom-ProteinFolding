@@ -29,4 +29,5 @@ Predict all-atom biomolecular structures in Google Colab using **IntelliFold-2 (
 
 ## Citation
 
-Qiao, L., Yan, H., Liu, G., Guo, G., & Sun, S. (2026). IntelliFold-2: Surpassing AlphaFold 3 via Architectural Refinement and Structural Consistency. *bioRxiv*. https://doi.org/10.64898/2026.02.09.704787
+- **These notebooks**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- **Tool**: Qiao, L., Yan, H., Liu, G., Guo, G., & Sun, S. (2026). IntelliFold-2: Surpassing AlphaFold 3 via Architectural Refinement and Structural Consistency. *bioRxiv*. https://doi.org/10.64898/2026.02.09.704787

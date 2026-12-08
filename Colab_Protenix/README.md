@@ -29,4 +29,5 @@ Predict all-atom biomolecular structures in Google Colab using ByteDance's **Pro
 
 ## Citation
 
-Zhang, Y., Gong, C., Zhang, H., *et al.* (2026). Protenix-v1: Toward High-Accuracy Open-Source Biomolecular Structure Prediction. *bioRxiv*. https://doi.org/10.64898/2026.02.05.703733
+- **These notebooks**: Kourelis, J., Bentham, A., & Bozkurt, T. (2026). Computational biology for plant immunity: from structure prediction and protein–protein interactions to bioengineered disease resistance. *New Phytologist*. https://doi.org/10.1111/nph.71772
+- **Tool**: Zhang, Y., Gong, C., Zhang, H., *et al.* (2026). Protenix-v1: Toward High-Accuracy Open-Source Biomolecular Structure Prediction. *bioRxiv*. https://doi.org/10.64898/2026.02.05.703733
